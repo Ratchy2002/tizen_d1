@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10172b">
+  <title>Tizen d1 — Lock screen prototype</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; overflow: hidden; color: white; background: #10172b; }
+    .screen {
+      min-height: 100svh; position: relative; isolation: isolate; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(ellipse at 75% 25%, rgba(80, 175, 220, .48), transparent 34%),
+        radial-gradient(ellipse at 18% 68%, rgba(91, 83, 190, .55), transparent 42%),
+        linear-gradient(155deg, #10172b 4%, #182f50 48%, #321f50 100%);
+    }
+    .screen::before, .screen::after {
+      content: ""; position: absolute; z-index: -1; border: 1px solid rgba(255,255,255,.13);
+      border-radius: 50%; width: 78vw; aspect-ratio: 1; transform: rotate(-24deg) scaleY(.55);
+    }
+    .screen::before { top: 17%; left: -28%; box-shadow: 0 0 90px rgba(111,190,230,.16); }
+    .screen::after { bottom: 5%; right: -34%; width: 95vw; }
+    .status { width: 100%; display: flex; justify-content: space-between; font-size: 13px; letter-spacing: .03em; opacity: .94; }
+    .status-right { display: flex; gap: 9px; align-items: center; }
+    .brand { margin-top: 12vh; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; opacity: .72; }
+    .clock { margin-top: 12px; font-size: clamp(64px, 17vw, 100px); font-weight: 250; letter-spacing: -.075em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .date { margin-top: 12px; font-size: 16px; opacity: .9; }
+    .spacer { flex: 1; }
+    .hint { font-size: 14px; opacity: .86; margin-bottom: 18px; }
+    .unlock {
+      border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12);
+      color: white; border-radius: 999px; padding: 14px 28px; min-width: 180px;
+      font: inherit; backdrop-filter: blur(14px); cursor: pointer;
+    }
+    .unlock:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+    .home { display: none; text-align: center; margin: auto; }
+    .home h1 { font-weight: 300; }
+    .home p { opacity: .8; }
+    .screen.is-unlocked .lock-content { display: none; }
+    .screen.is-unlocked .home { display: block; }
+    .note { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 10px; opacity: .5; }
+    @media (min-width: 600px) {
+      .screen { width: min(100%, 430px); min-height: 860px; margin: 0 auto; border-inline: 1px solid rgba(255,255,255,.12); }
+      body { background: #090d17; }
+    }
+  </style>
+</head>
+<body>
+  <main class="screen" id="screen" aria-label="Tizen d1 lock screen prototype">
+    <section class="lock-content" style="width:100%;display:flex;flex-direction:column;align-items:center;flex:1">
+      <div class="status">
+        <span id="status-time">9:41</span>
+        <span class="status-right" aria-label="Demo status indicators"><span>◈</span><span>▮▮▮</span><span>▰</span></span>
+      </div>
+      <div class="brand">Tizen · d1 concept</div>
+      <div class="clock" id="clock">09:41</div>
+      <div class="date" id="date">Monday, 21 December</div>
+      <div class="spacer"></div>
+      <div class="hint">Swipe up or tap to continue</div>
+      <button class="unlock" id="unlock" type="button">Unlock preview</button>
+    </section>
+    <section class="home" aria-live="polite">
+      <div style="font-size:42px">◈</div>
+      <h1>Welcome to Tizen</h1>
+      <p>Lock-screen interaction prototype</p>
+      <button class="unlock" id="relock" type="button">Return to lock screen</button>
+    </section>
+    <div class="note">Concept demo only · not a secure lock screen</div>
+  </main>
+  <script>
+    const screen = document.getElementById("screen");
+    const clock = document.getElementById("clock");
+    const statusTime = document.getElementById("status-time");
+    const date = document.getElementById("date");
+    const formatter = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
+    function tick() {
+      const now = new Date();
+      const time = formatter.format(now);
+      clock.textContent = time;
+      statusTime.textContent = time;
+      date.textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(now);
+    }
+    function unlock() { screen.classList.add("is-unlocked"); }
+    function relock() { screen.classList.remove("is-unlocked"); }
+    document.getElementById("unlock").addEventListener("click", unlock);
+    document.getElementById("relock").addEventListener("click", relock);
+    let touchStart = null;
+    screen.addEventListener("touchstart", event => {
+      if (event.touches.length === 1) touchStart = event.touches[0].clientY;
+    }, { passive: true });
+    screen.addEventListener("touchend", event => {
+      if (touchStart === null || screen.classList.contains("is-unlocked")) return;
+      const end = event.changedTouches[0].clientY;
+      if (touchStart - end > 65) unlock();
+      touchStart = null;
+    }, { passive: true });
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
