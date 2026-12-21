@@ -3,103 +3,123 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10172b">
-  <title>Tizen d1 — Lock screen prototype</title>
+  <meta name="theme-color" content="#111a2b">
+  <title>Tizen d1 — Modern lock screen concept</title>
   <style>
     :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100svh; overflow: hidden; color: white; background: #10172b; }
+    body { margin: 0; min-height: 100svh; overflow: hidden; color: #fff; background: #080d18; }
+    button { font: inherit; }
     .screen {
-      min-height: 100svh; position: relative; isolation: isolate; overflow: hidden;
-      display: flex; flex-direction: column; align-items: center;
-      padding: max(24px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+      position: relative; isolation: isolate; overflow: hidden; min-height: 100svh;
+      display: flex; flex-direction: column; padding: max(22px,env(safe-area-inset-top)) 25px max(26px,env(safe-area-inset-bottom));
       background:
-        radial-gradient(ellipse at 75% 25%, rgba(80, 175, 220, .48), transparent 34%),
-        radial-gradient(ellipse at 18% 68%, rgba(91, 83, 190, .55), transparent 42%),
-        linear-gradient(155deg, #10172b 4%, #182f50 48%, #321f50 100%);
+        radial-gradient(ellipse at 82% 18%,rgba(93,177,215,.46),transparent 33%),
+        radial-gradient(ellipse at 15% 58%,rgba(113,102,205,.48),transparent 40%),
+        radial-gradient(ellipse at 72% 88%,rgba(202,112,155,.25),transparent 35%),
+        linear-gradient(150deg,#111a2b 0%,#1b3551 48%,#332344 100%);
     }
-    .screen::before, .screen::after {
-      content: ""; position: absolute; z-index: -1; border: 1px solid rgba(255,255,255,.13);
-      border-radius: 50%; width: 78vw; aspect-ratio: 1; transform: rotate(-24deg) scaleY(.55);
+    .screen::before,.screen::after { content:"";position:absolute;z-index:-1;border:1px solid rgba(255,255,255,.13);border-radius:50%;pointer-events:none; }
+    .screen::before { width:125vw;height:75vw;top:24%;left:-46%;transform:rotate(-28deg);box-shadow:0 0 90px rgba(109,186,225,.12); }
+    .screen::after { width:115vw;height:82vw;right:-58%;bottom:4%;transform:rotate(-28deg); }
+    .topbar { display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;letter-spacing:.02em; }
+    .indicators { display:flex;align-items:center;gap:8px;opacity:.95;font-size:12px; }
+    .signal { letter-spacing:-2px;font-size:15px; }
+    .battery { width:20px;height:10px;border:1.4px solid currentColor;border-radius:3px;padding:1.5px;position:relative; }
+    .battery::before { content:"";display:block;width:72%;height:100%;background:currentColor;border-radius:1px; }
+    .battery::after { content:"";position:absolute;right:-3.5px;top:2px;width:2px;height:4px;background:currentColor;border-radius:0 2px 2px 0; }
+    .identity { margin-top:clamp(72px,13vh,122px); }
+    .eyebrow { font-size:11px;text-transform:uppercase;letter-spacing:.24em;font-weight:650;opacity:.72;margin-bottom:12px; }
+    .clock { font-size:clamp(76px,20vw,112px);font-weight:250;letter-spacing:-.085em;line-height:.95;font-variant-numeric:tabular-nums; }
+    .date { margin-top:13px;font-size:16px;font-weight:500;opacity:.92; }
+    .quick-card {
+      margin-top:clamp(34px,7vh,60px);padding:17px 18px;border:1px solid rgba(255,255,255,.16);
+      border-radius:25px;background:rgba(255,255,255,.105);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      box-shadow:0 12px 35px rgba(4,8,18,.12);
     }
-    .screen::before { top: 17%; left: -28%; box-shadow: 0 0 90px rgba(111,190,230,.16); }
-    .screen::after { bottom: 5%; right: -34%; width: 95vw; }
-    .status { width: 100%; display: flex; justify-content: space-between; font-size: 13px; letter-spacing: .03em; opacity: .94; }
-    .status-right { display: flex; gap: 9px; align-items: center; }
-    .brand { margin-top: 12vh; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; opacity: .72; }
-    .clock { margin-top: 12px; font-size: clamp(64px, 17vw, 100px); font-weight: 250; letter-spacing: -.075em; line-height: 1; font-variant-numeric: tabular-nums; }
-    .date { margin-top: 12px; font-size: 16px; opacity: .9; }
-    .spacer { flex: 1; }
-    .hint { font-size: 14px; opacity: .86; margin-bottom: 18px; }
-    .unlock {
-      border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12);
-      color: white; border-radius: 999px; padding: 14px 28px; min-width: 180px;
-      font: inherit; backdrop-filter: blur(14px); cursor: pointer;
+    .card-head { display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.02em;opacity:.78; }
+    .card-main { display:flex;align-items:center;justify-content:space-between;margin-top:12px; }
+    .card-title { font-size:17px;font-weight:600; }
+    .card-sub { margin-top:3px;font-size:12px;opacity:.72; }
+    .orb { width:42px;height:42px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.08));display:grid;place-items:center;font-size:20px; }
+    .bottom { margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:24px; }
+    .hint { font-size:13px;opacity:.82; }
+    .unlock { min-height:54px;width:min(100%,290px);border:1px solid rgba(255,255,255,.22);border-radius:18px;background:rgba(255,255,255,.17);color:#fff;font-weight:650;backdrop-filter:blur(16px);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.12); }
+    .unlock:focus-visible { outline:3px solid white;outline-offset:4px; }
+    .gesture { width:108px;height:4px;border-radius:99px;background:rgba(255,255,255,.76);margin-top:5px; }
+    .home { display:none;margin:auto;text-align:center; }
+    .home-mark { width:68px;height:68px;margin:auto;border-radius:23px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:32px; }
+    .home h1 { font-weight:350;letter-spacing:-.04em;margin-bottom:8px; }
+    .home p { opacity:.75;font-size:14px; }
+    .screen.is-unlocked .lock-content { display:none; }
+    .screen.is-unlocked .home { display:block; }
+    .fineprint { position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.03em;opacity:.42; }
+    @media(min-width:600px) {
+      .screen { width:min(100%,430px);min-height:860px;margin:0 auto;border-inline:1px solid rgba(255,255,255,.1); }
+      body { background:#080d18; }
     }
-    .unlock:focus-visible { outline: 3px solid white; outline-offset: 4px; }
-    .home { display: none; text-align: center; margin: auto; }
-    .home h1 { font-weight: 300; }
-    .home p { opacity: .8; }
-    .screen.is-unlocked .lock-content { display: none; }
-    .screen.is-unlocked .home { display: block; }
-    .note { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 10px; opacity: .5; }
-    @media (min-width: 600px) {
-      .screen { width: min(100%, 430px); min-height: 860px; margin: 0 auto; border-inline: 1px solid rgba(255,255,255,.12); }
-      body { background: #090d17; }
-    }
+    @media(max-height:700px) { .identity { margin-top:7vh; }.quick-card { margin-top:4vh; }.clock { font-size:clamp(66px,17vw,92px); } }
   </style>
 </head>
 <body>
-  <main class="screen" id="screen" aria-label="Tizen d1 lock screen prototype">
-    <section class="lock-content" style="width:100%;display:flex;flex-direction:column;align-items:center;flex:1">
-      <div class="status">
-        <span id="status-time">9:41</span>
-        <span class="status-right" aria-label="Demo status indicators"><span>◈</span><span>▮▮▮</span><span>▰</span></span>
+  <main class="screen" id="screen" aria-label="Tizen d1 lock screen visual prototype">
+    <section class="lock-content" style="display:flex;flex:1;flex-direction:column">
+      <header class="topbar">
+        <span id="status-time">09:41</span>
+        <span class="indicators" aria-label="Illustrative connectivity and battery indicators"><span>◉</span><span class="signal">▂▄▆</span><span>Wi-Fi</span><span class="battery" aria-hidden="true"></span></span>
+      </header>
+      <section class="identity">
+        <div class="eyebrow">Tizen · d1</div>
+        <div class="clock" id="clock">09:41</div>
+        <div class="date" id="date">Monday, 21 December</div>
+      </section>
+      <section class="quick-card" aria-label="Prototype information card">
+        <div class="card-head"><span>YOUR DEVICE</span><span>CONCEPT UI</span></div>
+        <div class="card-main">
+          <div><div class="card-title">A fresh start.</div><div class="card-sub">Tizen for the Galaxy Note10</div></div>
+          <div class="orb" aria-hidden="true">◈</div>
+        </div>
+      </section>
+      <div class="bottom">
+        <div class="hint">Swipe up to continue</div>
+        <button class="unlock" id="unlock" type="button">Unlock preview</button>
+        <div class="gesture" aria-hidden="true"></div>
       </div>
-      <div class="brand">Tizen · d1 concept</div>
-      <div class="clock" id="clock">09:41</div>
-      <div class="date" id="date">Monday, 21 December</div>
-      <div class="spacer"></div>
-      <div class="hint">Swipe up or tap to continue</div>
-      <button class="unlock" id="unlock" type="button">Unlock preview</button>
     </section>
     <section class="home" aria-live="polite">
-      <div style="font-size:42px">◈</div>
+      <div class="home-mark" aria-hidden="true">◈</div>
       <h1>Welcome to Tizen</h1>
-      <p>Lock-screen interaction prototype</p>
+      <p>Modern d1 interface concept</p>
       <button class="unlock" id="relock" type="button">Return to lock screen</button>
     </section>
-    <div class="note">Concept demo only · not a secure lock screen</div>
+    <div class="fineprint">VISUAL PROTOTYPE · NOT A SECURE DEVICE LOCK</div>
   </main>
   <script>
     const screen = document.getElementById("screen");
     const clock = document.getElementById("clock");
     const statusTime = document.getElementById("status-time");
     const date = document.getElementById("date");
-    const formatter = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
+    const timeFormat = new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",hour12:false});
     function tick() {
       const now = new Date();
-      const time = formatter.format(now);
+      const time = timeFormat.format(now);
       clock.textContent = time;
       statusTime.textContent = time;
-      date.textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(now);
+      date.textContent = new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long"}).format(now);
     }
     function unlock() { screen.classList.add("is-unlocked"); }
     function relock() { screen.classList.remove("is-unlocked"); }
-    document.getElementById("unlock").addEventListener("click", unlock);
-    document.getElementById("relock").addEventListener("click", relock);
+    document.getElementById("unlock").addEventListener("click",unlock);
+    document.getElementById("relock").addEventListener("click",relock);
     let touchStart = null;
-    screen.addEventListener("touchstart", event => {
-      if (event.touches.length === 1) touchStart = event.touches[0].clientY;
-    }, { passive: true });
-    screen.addEventListener("touchend", event => {
-      if (touchStart === null || screen.classList.contains("is-unlocked")) return;
-      const end = event.changedTouches[0].clientY;
-      if (touchStart - end > 65) unlock();
-      touchStart = null;
-    }, { passive: true });
+    screen.addEventListener("touchstart",event=>{ if(event.touches.length===1) touchStart=event.touches[0].clientY; },{passive:true});
+    screen.addEventListener("touchend",event=>{
+      if(touchStart===null || screen.classList.contains("is-unlocked")) return;
+      if(touchStart-event.changedTouches[0].clientY>60) unlock();
+      touchStart=null;
+    },{passive:true});
     tick();
-    setInterval(tick, 1000);
+    setInterval(tick,1000);
   </script>
 </body>
 </html>
